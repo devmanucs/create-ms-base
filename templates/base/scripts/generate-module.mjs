@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 
@@ -92,8 +93,7 @@ if (PROJECT_TYPE === "dash") {
   touched.push(edit("src/config/navigation.ts", addNavigationItem, spec));
 }
 
-spawnSync(
-  process.execPath,
-  ["node_modules/@biomejs/biome/bin/biome", "format", "--write", ...touched],
-  { stdio: "inherit" },
-);
+// Resolução do Node: num monorepo o Biome pode estar no node_modules da raiz.
+const biome = createRequire(path.resolve("package.json")).resolve("@biomejs/biome/bin/biome");
+
+spawnSync(process.execPath, [biome, "format", "--write", ...touched], { stdio: "inherit" });
