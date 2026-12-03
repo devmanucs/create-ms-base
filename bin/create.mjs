@@ -18,7 +18,7 @@ import { createProjectSpec } from "../src/core/project-spec.mjs";
 import { QUESTIONS } from "../src/core/questions.mjs";
 import { packageManagerVersion as packageManagerVersionOf } from "../src/runner/detect.mjs";
 import { openUrl } from "../src/runner/open-url.mjs";
-import { CommandError, runStep } from "../src/runner/run-step.mjs";
+import { CommandError, runStep, setLogFile } from "../src/runner/run-step.mjs";
 
 const dim = (text) => styleText("dim", text);
 
@@ -95,9 +95,13 @@ function summarize(answers) {
   }).join("\n");
 }
 
+const LOG_FILE = path.join(os.tmpdir(), `create-ms-base-${Date.now()}.log`);
+
 async function run(steps) {
   const startedAt = Date.now();
   const failures = [];
+
+  setLogFile(LOG_FILE);
 
   for (const [index, step] of steps.entries()) {
     const spinner = prompts.spinner();
@@ -139,7 +143,8 @@ async function run(steps) {
         prompts.log.message(dim(error.output.join("\n")));
       }
 
-      prompts.cancel(error.message);
+      prompts.log.error(`${error.message}\n\nLog completo de todos os comandos: ${LOG_FILE}`);
+      prompts.cancel("Criação interrompida.");
       process.exit(1);
     } finally {
       clearInterval(timer);
@@ -213,6 +218,8 @@ if (failures.length > 0) {
       "O projeto está pronto. Para tentar de novo, na pasta do projeto:",
       "",
       ...failures.map((failure) => failure.commandLine),
+      "",
+      `Log completo: ${LOG_FILE}`,
     ].join("\n"),
   );
 }
@@ -229,5 +236,8 @@ prompts.box(
   ].join("\n"),
   ` Pronto em ${formatDuration(totalMs)} `,
 );
+
+// Sem falha, o log não tem utilidade; com skills que falharam, ele fica para consulta.
+if (failures.length === 0) fs.rmSync(LOG_FILE, { force: true });
 
 prompts.outro(`Projeto ${spec.name} criado.`);

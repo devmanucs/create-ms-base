@@ -31,8 +31,19 @@ function listFiles(dir) {
     );
 }
 
+let logFile;
+
+// Arquivo que recebe a saída completa de todos os comandos, para diagnosticar uma falha.
+export function setLogFile(file) {
+  logFile = file;
+}
+
+const appendLog = (text) => logFile && fs.appendFileSync(logFile, text);
+
 // A saída fica guardada e só aparece se o comando falhar.
 function runCommand({ command, args, cwd, env }) {
+  appendLog(`\n$ ${command} ${args.join(" ")}\n  (em ${cwd})\n`);
+
   // No Windows, pnpm/bun/yarn/npx são .cmd e só rodam via shell, que recebe a linha inteira.
   const viaShell = process.platform === "win32" && command !== process.execPath;
   // Sem stdin: um comando que parar numa pergunta falha na hora em vez de travar.
@@ -46,6 +57,7 @@ function runCommand({ command, args, cwd, env }) {
     : spawn(command, args, options);
   const lines = [];
   const collect = (chunk) => {
+    appendLog(chunk);
     lines.push(
       ...stripVTControlCharacters(chunk.toString())
         .split(/\r?\n/)
@@ -59,13 +71,14 @@ function runCommand({ command, args, cwd, env }) {
 
   return new Promise((resolve, reject) => {
     child.on("error", reject);
-    child.on("close", (code) =>
-      code === 0
-        ? resolve()
-        : reject(
-            new CommandError(`${command} ${args.join(" ")} terminou com código ${code}`, lines),
-          ),
-    );
+    child.on("close", (code, signal) => {
+      const status = signal ? `foi interrompido (${signal})` : `terminou com código ${code}`;
+
+      appendLog(`  → ${status}\n`);
+
+      if (code === 0) resolve();
+      else reject(new CommandError(`${command} ${args.join(" ")} ${status}`, lines));
+    });
   });
 }
 
