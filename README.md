@@ -39,3 +39,15 @@ registry/dash/        DS e layout do dashboard, instalados por `shadcn add` para
 2. A estrutura vai para `src/` e o Prettier é trocado pelo Biome.
 3. Os templates entram por cima, com `core/api`, `use-crud`, hooks globais, providers, tokens e as rules em `AGENTS.md` e `docs/rules/`.
 4. As dependências são instaladas em versões exatas e o projeto é formatado.
+5. As skills são instaladas com `npx skills add` em `.claude/skills` e `.agents/skills`, com o `skills-lock.json` para restaurar depois (`npx skills install`).
+
+## No projeto gerado
+
+```bash
+<gerenciador> generate:module
+<gerenciador> generate:module --name=orders --label=Pedidos --route=pedidos --entity=Order
+```
+
+Cria a feature com `module.ts`, a rota e o registro em `app-modules.ts`; no dash, também a tabela com mocks e o item na sidebar. `--dry-run` mostra o plano sem escrever.
+
+Skills instaladas: code-review, grill-me, impeccable, design-taste-frontend, ui-ux-pro-max, security-audit, find-skills, skill-creator, agent-browser, caveman e ponytail.
