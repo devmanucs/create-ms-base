@@ -30,6 +30,7 @@ Next.js (App Router) · React · TypeScript strict · Tailwind CSS 4 · shadcn/u
 
 - `src/app` só roteia: cada `page.tsx` renderiza a `<Nome>Feature` de `src/features/<nome>/feature.tsx`.
 - Feature com rota tem `module.ts` (`AppModuleConfig`) registrado em `src/config/app-modules.ts`. Links usam as rotas do módulo, nunca string solta.
+- Módulo novo nasce com `__RUN__ generate:module`, não copiando uma feature existente.
 - Feature não importa outra feature. Código transversal vai para `core`, `hooks` ou `components/ds`.
 - Componente visual: primeiro `@/components/ui` (shadcn), depois `@ds/*`, depois a própria feature. Não edite `components/ui` à mão.
 - Dado remoto passa por `@/hooks/use-crud`. Tela não chama `fetch` nem axios.

@@ -26,6 +26,7 @@ export function editPackageJson(pkg, { withTests }) {
       format: "biome format --write .",
       "format:check": "biome format .",
       typecheck: "tsc --noEmit",
+      "generate:module": "node scripts/generate-module.mjs",
       ...(withTests && { test: "vitest run" }),
       check: withTests ? `${check} && vitest run` : check,
     },

@@ -48,6 +48,19 @@ src/features/orders/
 
 Tipo ou função usada por um único componente fica no próprio arquivo. Só sobe quando houver reuso real.
 
+## Gerar um módulo
+
+Crie módulos com o gerador em vez de copiar uma feature existente:
+
+```bash
+__RUN__ generate:module
+__RUN__ generate:module --name=orders --label=Pedidos --route=pedidos --entity=Order
+```
+
+Ele cria `module.ts`, `feature.tsx` e a rota fina, registra o módulo em `app-modules.ts` e formata com o Biome. No dashboard, cria também a tabela com colunas, o tipo da entidade e os `__mocks__`, e acrescenta o item ao primeiro grupo do `navigation.ts`. `--dry-run` mostra o plano sem escrever; arquivo existente só é sobrescrito com `--force`. Rodar duas vezes não duplica o registro.
+
+O gerador fica em `scripts/`: a casca (`generate-module.mjs`) faz perguntas e mexe no disco, e as decisões ficam em funções puras em `scripts/core/`.
+
 ## Módulos
 
 Toda feature com rota tem um `module.ts` que satisfaz `AppModuleConfig` (`src/config/app-module.ts`):
