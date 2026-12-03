@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder";
 import { Button } from "@/components/ui/button";
 import {
+  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -67,23 +68,26 @@ export function CommandMenu() {
         open={isOpen}
         title="Navegar"
       >
-        <CommandInput placeholder="Buscar módulo..." />
-        <CommandList>
-          <CommandEmpty>Nenhum resultado</CommandEmpty>
-          {Object.entries(groups).map(([group, destinations]) => (
-            <CommandGroup heading={group} key={group}>
-              {destinations?.map((destination) => (
-                <CommandItem
-                  key={destination.href}
-                  onSelect={() => handleSelect(destination.href)}
-                  value={destination.label}
-                >
-                  {destination.label}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ))}
-        </CommandList>
+        {/* O CommandDialog só desenha o diálogo; o contexto do cmdk vem do Command. */}
+        <Command>
+          <CommandInput placeholder="Buscar módulo..." />
+          <CommandList>
+            <CommandEmpty>Nenhum resultado</CommandEmpty>
+            {Object.entries(groups).map(([group, destinations]) => (
+              <CommandGroup heading={group} key={group}>
+                {destinations?.map((destination) => (
+                  <CommandItem
+                    key={destination.href}
+                    onSelect={() => handleSelect(destination.href)}
+                    value={destination.label}
+                  >
+                    {destination.label}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ))}
+          </CommandList>
+        </Command>
       </CommandDialog>
     </>
   );
