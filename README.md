@@ -50,4 +50,4 @@ registry/dash/        DS e layout do dashboard, instalados por `shadcn add` para
 
 Cria a feature com `module.ts`, a rota e o registro em `app-modules.ts`; no dash, também a tabela com mocks e o item na sidebar. `--dry-run` mostra o plano sem escrever.
 
-Skills instaladas: code-review, grill-me, impeccable, design-taste-frontend, ui-ux-pro-max, security-audit, find-skills, skill-creator, agent-browser, caveman e ponytail.
+Skills instaladas: code-review, grill-me, design-taste-frontend, ui-ux-pro-max, security-audit, find-skills, skill-creator, agent-browser, caveman e ponytail.

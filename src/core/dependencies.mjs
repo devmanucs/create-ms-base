@@ -39,10 +39,11 @@ export const DASH_UI_COMPONENTS = [
 
 export const SKILLS_CLI = "skills@1.10.0";
 
+export const SKILLS_CLONE_TIMEOUT_MS = 15 * 60 * 1000;
+
 // Repositório de origem → skills dele. Instaladas para Claude Code (.claude) e agentes em geral (.agents).
 export const SKILLS = [
   { source: "mattpocock/skills", skills: ["code-review", "grill-me"] },
-  { source: "pbakaus/impeccable", skills: ["impeccable"] },
   { source: "leonxlnx/taste-skill", skills: ["design-taste-frontend"] },
   { source: "nextlevelbuilder/ui-ux-pro-max-skill", skills: ["ui-ux-pro-max"] },
   { source: "cloudflare/security-audit-skill", skills: ["security-audit"] },
