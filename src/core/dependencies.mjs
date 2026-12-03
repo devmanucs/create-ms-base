@@ -37,5 +37,21 @@ export const DASH_UI_COMPONENTS = [
   "separator",
 ];
 
+export const SKILLS_CLI = "skills@1.10.0";
+
+// Repositório de origem → skills dele. Instaladas para Claude Code (.claude) e agentes em geral (.agents).
+export const SKILLS = [
+  { source: "mattpocock/skills", skills: ["code-review", "grill-me"] },
+  { source: "pbakaus/impeccable", skills: ["impeccable"] },
+  { source: "leonxlnx/taste-skill", skills: ["design-taste-frontend"] },
+  { source: "nextlevelbuilder/ui-ux-pro-max-skill", skills: ["ui-ux-pro-max"] },
+  { source: "cloudflare/security-audit-skill", skills: ["security-audit"] },
+  { source: "vercel-labs/skills", skills: ["find-skills"] },
+  { source: "anthropics/skills", skills: ["skill-creator"] },
+  { source: "vercel-labs/agent-browser", skills: ["agent-browser"] },
+  { source: "juliusbrussee/caveman", skills: ["caveman"] },
+  { source: "DietrichGebert/ponytail", skills: ["ponytail"] },
+];
+
 // Piso do Vitest 5, do rolldown e do faker; abaixo disso o gerenciador pula binários nativos.
 export const MIN_NODE_VERSION = [22, 13];

@@ -6,6 +6,8 @@ import {
   BASE_UI_COMPONENTS,
   DASH_DEV_DEPENDENCIES,
   DASH_UI_COMPONENTS,
+  SKILLS,
+  SKILLS_CLI,
   TEST_DEV_DEPENDENCIES,
 } from "./dependencies.mjs";
 import { addArgs, RUN_COMMANDS, userAgentFor } from "./package-manager.mjs";
@@ -131,6 +133,7 @@ export function buildPlan(spec, { shadcnBin, cwd }) {
       ],
       variables: {
         PROJECT_NAME: spec.name,
+        PROJECT_TYPE: spec.projectType,
         RUN: RUN_COMMANDS[spec.packageManager],
         TEST_STACK: spec.withTests ? " · Vitest" : "",
       },
@@ -155,5 +158,25 @@ export function buildPlan(spec, { shadcnBin, cwd }) {
       title: "Formatando com Biome",
       ...node(["node_modules/@biomejs/biome/bin/biome", "format", "--write", "."]),
     },
+    // --copy: symlink no Windows costuma exigir permissão de administrador.
+    ...SKILLS.map(({ source, skills }) => ({
+      kind: "command",
+      title: `Instalando skills: ${skills.join(", ")}`,
+      command: "npx",
+      args: [
+        "-y",
+        SKILLS_CLI,
+        "add",
+        source,
+        "--skill",
+        ...skills,
+        "--agent",
+        "claude-code",
+        "universal",
+        "--yes",
+        "--copy",
+      ],
+      cwd: projectDir,
+    })),
   ];
 }
