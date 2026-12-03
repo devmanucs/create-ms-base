@@ -15,6 +15,7 @@ export function createProjectSpec(answers) {
     ...answers,
     withTests: answers.test === "yes",
     withSeo: answers.seo === "yes",
+    isMonorepo: answers.structure === "monorepo",
     presetCode: toPresetCode(answers),
   };
 }

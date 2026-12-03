@@ -2,6 +2,8 @@ import { PRESET_BASE_COLORS, PRESET_FONTS, PRESET_STYLES } from "shadcn/preset";
 
 export const PROJECT_TYPES = ["dash", "landing", "minimal"];
 
+export const STRUCTURES = ["single", "monorepo"];
+
 export const PACKAGE_MANAGERS = ["pnpm", "bun", "yarn"];
 
 export const TESTS = ["yes", "no"];
