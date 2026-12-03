@@ -1,0 +1,80 @@
+/*
+  Tokens próprios da base, somados aos do shadcn em globals.css.
+  Superfícies e marca derivam das variáveis do tema, então acompanham a cor base escolhida.
+*/
+
+:root {
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --link: var(--primary);
+
+  --success: oklch(0.472 0.102 161);
+  --success-foreground: oklch(0.44 0.105 161);
+  --warning: oklch(0.7 0.148 60);
+  --warning-foreground: oklch(0.472 0.125 52);
+  --info: oklch(0.62 0.158 255);
+  --info-foreground: oklch(0.448 0.152 255);
+  --destructive-foreground: oklch(0.452 0.178 27);
+
+  --surface-raised: var(--card);
+  --surface-panel: var(--card);
+  --surface-sunken: color-mix(in oklab, var(--background), var(--foreground) 4%);
+  --surface-gradient: linear-gradient(42deg, rgb(0 0 0 / 4%), rgb(255 255 255 / 55%));
+
+  --edge-light: rgb(255 255 255 / 92%);
+  --edge-dark: rgb(0 0 0 / 7%);
+  --edge-line: rgb(0 0 0 / 10%);
+  --edge-pressed: rgb(0 0 0 / 4%);
+  --edge-spread: rgb(0 0 0 / 12%);
+}
+
+.dark {
+  --success: oklch(0.702 0.128 161);
+  --success-foreground: oklch(0.812 0.118 161);
+  --warning: oklch(0.76 0.152 68);
+  --warning-foreground: oklch(0.828 0.142 72);
+  --info: oklch(0.702 0.148 255);
+  --info-foreground: oklch(0.812 0.118 255);
+  --destructive-foreground: oklch(0.782 0.158 22);
+
+  --surface-sunken: color-mix(in oklab, var(--background), black 15%);
+  --surface-gradient: linear-gradient(42deg, rgb(0 0 0 / 14%), rgb(255 255 255 / 4%));
+
+  --edge-light: rgb(255 255 255 / 9%);
+  --edge-dark: rgb(0 0 0 / 38%);
+  --edge-line: rgb(255 255 255 / 4%);
+  --edge-pressed: rgb(0 0 0 / 22%);
+  --edge-spread: rgb(0 0 0 / 50%);
+}
+
+:root,
+.dark {
+  --relief-flat: 0 0 0 1px var(--edge-line);
+  --relief-pressed: inset 0 1px 1.5px var(--edge-pressed), inset 0 0 0 1px var(--edge-line);
+  --relief-raised:
+    inset 0 1px 0 var(--edge-light), inset 0 -1px 0 var(--edge-dark), 0 0 0 1px var(--edge-line),
+    0 2px 28px -14px var(--edge-spread);
+  --relief-floating:
+    inset 0 1px 0 var(--edge-light), 0 0 0 1px var(--edge-line), 0 14px 44px -14px var(--edge-spread);
+}
+
+@theme inline {
+  --container-page: 112rem;
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-link: var(--link);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-sunken: var(--surface-sunken);
+  --shadow-flat: var(--relief-flat);
+  --shadow-pressed: var(--relief-pressed);
+  --shadow-raised: var(--relief-raised);
+  --shadow-floating: var(--relief-floating);
+}
