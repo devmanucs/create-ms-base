@@ -1,7 +1,22 @@
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { stripVTControlCharacters } from "node:util";
+
+import { NETWORK_ENV } from "../core/package-manager.mjs";
+
+const OUTPUT_TAIL = 30;
+
+// Quadros de spinner de CLIs filhas (clack, ora): uma linha por quadro, sem informação.
+const SPINNER_FRAME = /^[\s│|]*[◒◐◓◑⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]\s/;
+
+export class CommandError extends Error {
+  constructor(message, output) {
+    super(message);
+    this.output = output;
+  }
+}
 
 const TEMPLATES_DIR = fileURLToPath(new URL("../../templates/", import.meta.url));
 const REGISTRY_DIR = fileURLToPath(new URL("../../registry/", import.meta.url));
@@ -16,21 +31,70 @@ function listFiles(dir) {
     );
 }
 
+// A saída fica guardada e só aparece se o comando falhar.
 function runCommand({ command, args, cwd, env }) {
-  const { status } = spawnSync(command, args, {
+  // No Windows, pnpm/bun/yarn/npx são .cmd e só rodam via shell, que recebe a linha inteira.
+  const viaShell = process.platform === "win32" && command !== process.execPath;
+  // Sem stdin: um comando que parar numa pergunta falha na hora em vez de travar.
+  const options = {
     cwd,
-    env: { ...process.env, ...env },
-    stdio: "inherit",
-    // No Windows, pnpm/bun/yarn são .cmd e só rodam via shell.
-    shell: process.platform === "win32" && command !== process.execPath,
-  });
+    env: { ...process.env, ...NETWORK_ENV, ...env },
+    stdio: ["ignore", "pipe", "pipe"],
+  };
+  const child = viaShell
+    ? spawn([command, ...args].join(" "), { ...options, shell: true })
+    : spawn(command, args, options);
+  const lines = [];
+  const collect = (chunk) => {
+    lines.push(
+      ...stripVTControlCharacters(chunk.toString())
+        .split(/\r?\n/)
+        .filter((line) => line.trim() && !SPINNER_FRAME.test(line)),
+    );
+    lines.splice(0, Math.max(0, lines.length - OUTPUT_TAIL));
+  };
 
-  if (status !== 0) {
-    throw new Error(`Comando terminou com código ${status}: ${command} ${args.join(" ")}`);
-  }
+  child.stdout.on("data", collect);
+  child.stderr.on("data", collect);
+
+  return new Promise((resolve, reject) => {
+    child.on("error", reject);
+    child.on("close", (code) =>
+      code === 0
+        ? resolve()
+        : reject(
+            new CommandError(`${command} ${args.join(" ")} terminou com código ${code}`, lines),
+          ),
+    );
+  });
 }
 
-function runFs({ projectDir, moves, removals }) {
+// Com `continueOnError`, uma falha não interrompe as demais e volta na lista `failures`.
+async function runCommands({ commands, continueOnError = false, onProgress }) {
+  const failures = [];
+
+  for (const [index, command] of commands.entries()) {
+    onProgress?.(`${index + 1}/${commands.length} · ${command.label}`);
+
+    try {
+      await runCommand(command);
+    } catch (error) {
+      if (!continueOnError) throw error;
+      failures.push({
+        label: command.label,
+        commandLine: [command.command, ...command.args].join(" "),
+      });
+    }
+  }
+
+  return { failures };
+}
+
+function runFs({ projectDir, mkdirs = [], moves = [], removals = [] }) {
+  for (const dir of mkdirs) {
+    fs.mkdirSync(path.join(projectDir, dir), { recursive: true });
+  }
+
   for (const [from, to] of moves) {
     const target = path.join(projectDir, to);
 
@@ -67,7 +131,7 @@ function runTemplate({ projectDir, templates, variables }) {
 }
 
 // Passa os arquivos pelo `shadcn add` para o IconPlaceholder virar a biblioteca de ícones escolhida.
-function runRegistry({ projectDir, shadcnBin, item }) {
+async function runRegistry({ projectDir, shadcnBin, item }) {
   const sourceDir = path.join(REGISTRY_DIR, item);
   const registryItem = {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
@@ -87,13 +151,19 @@ function runRegistry({ projectDir, shadcnBin, item }) {
 
   try {
     // Caminho relativo: no Windows o shadcn lê "C:/..." como URL.
-    runCommand({
+    await runCommand({
       command: process.execPath,
       args: [shadcnBin, "add", `./.ms-registry/${item}.json`, "--yes"],
       cwd: projectDir,
     });
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
+function runWrite({ projectDir, files }) {
+  for (const { file, content } of files) {
+    fs.writeFileSync(path.join(projectDir, file), content);
   }
 }
 
@@ -109,12 +179,14 @@ function runEdit({ projectDir, edits }) {
 
 const RUNNERS = {
   command: runCommand,
+  commands: runCommands,
   fs: runFs,
   template: runTemplate,
   registry: runRegistry,
+  write: runWrite,
   edit: runEdit,
 };
 
-export function runStep(step) {
-  RUNNERS[step.kind](step);
+export async function runStep(step, { onProgress } = {}) {
+  return RUNNERS[step.kind]({ ...step, onProgress });
 }
