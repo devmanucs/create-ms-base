@@ -18,7 +18,8 @@ export const BASE_DEV_DEPENDENCIES = [
   "babel-plugin-react-compiler@1.0.0",
 ];
 
-export const TEST_DEV_DEPENDENCIES = ["vitest@5.1.2"];
+// O vite é peer obrigatório do Vitest 5; o Yarn 1 não instala peers sozinho.
+export const TEST_DEV_DEPENDENCIES = ["vitest@5.1.2", "vite@8.4.1"];
 
 export const DASH_DEV_DEPENDENCIES = ["@faker-js/faker@10.6.0"];
 
