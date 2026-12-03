@@ -1,0 +1,26 @@
+{
+  "name": "create-ms-base",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "create-ms-base": "./bin/create.mjs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "biome format --write .",
+    "check": "biome check . && vitest run"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.0",
+    "shadcn": "4.23.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "vitest": "5.1.2"
+  }
+}
