@@ -16,7 +16,8 @@ export const STYLES = PRESET_STYLES;
 
 export const FONTS = PRESET_FONTS;
 
-export const BASE_COLORS = PRESET_BASE_COLORS;
+// O registry online do shadcn recusa "gray" (400), embora o pacote 4.23.1 ainda a liste.
+export const BASE_COLORS = PRESET_BASE_COLORS.filter((color) => color !== "gray");
 
 // Padrões de cada estilo no shadcn 4.23.1; o pacote não exporta esse mapa.
 export const STYLE_DEFAULTS = {
